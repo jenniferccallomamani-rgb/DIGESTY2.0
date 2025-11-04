@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>DIGESTY – Comidas suaves para estudiantes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tab-active {
+      background: #0f172a; /* azul marino */
+      color: #fff;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- CARRITO -->
+  <aside id="cartPanel" class="fixed top-0 right-0 w-80 h-full bg-white shadow-2xl border-l border-slate-200 z-50 translate-x-full transition-transform">
+    <div class="flex items-center justify-between px-4 py-3 border-b">
+      <h2 class="font-semibold text-lg">Mi pedido</h2>
+      <button onclick="toggleCart()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+    </div>
+    <div id="cartItems" class="p-4 space-y-3 h-[60%] overflow-y-auto text-sm">
+      <p id="emptyCartText" class="text-slate-400 text-sm">Aún no agregas nada.</p>
+    </div>
+    <div class="px-4 py-4 border-t space-y-2">
+      <div class="flex justify-between text-sm">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">S/ 0.00</span>
+      </div>
+      <label class="flex flex-col text-xs text-slate-500">
+        Delivery
+        <select id="deliverySelect" class="mt-1 border rounded px-2 py-1 text-sm" onchange="updateTotal()">
+          <option value="0">Recojo en local (S/ 0)</option>
+          <option value="6">UCSP – San Lázaro (S/ 6)</option>
+          <option value="6">UTP – La Salle (S/ 6)</option>
+          <option value="8">Centro AQP (S/ 8)</option>
+          <option value="10">Otros distritos (S/ 10)</option>
+        </select>
+      </label>
+      <div class="flex justify-between text-sm font-semibold">
+        <span>Total</span>
+        <span id="cartTotal">S/ 0.00</span>
+      </div>
+      <!-- aquí NO pongo tu número, tú lo pones luego -->
+      <button onclick="sendWhatsapp()" class="w-full bg-[#0f172a] text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-900 transition">
+        Terminar pedido en WhatsApp
+      </button>
+      <p class="text-[10px] text-slate-400">
+        *Menús pensados para gastritis. Si hay dolor fuerte, acudir al médico.*
+      </p>
+    </div>
+  </aside>
+
+  <!-- NAV -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-bold">DG</div>
+        <span class="font-semibold tracking-tight">DIGESTY</span>
+      </div>
+      <nav class="hidden md:flex gap-6 text-sm">
+        <a href="#menu" class="hover:text-[#0f172a]">Menú</a>
+        <a href="#restaurantes" class="hover:text-[#0f172a]">Restaurantes</a>
+        <a href="#faq" class="hover:text-[#0f172a]">Preguntas</a>
+      </nav>
+      <button onclick="toggleCart()" class="relative bg-[#0f172a] text-white px-4 py-2 rounded-lg text-sm hover:bg-slate-900 transition">
+        Carrito
+        <span id="cartBadge" class="absolute -top-2 -right-2 bg-red-500 text-[10px] rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-4">
+        <p class="text-xs uppercase tracking-[0.3em] text-[#0f172a]">arequipa – universidades</p>
+        <h1 class="text-3xl md:text-4xl font-bold leading-tight">
+          Comidas saludables para gastritis, listas para llevar a tu campus.
+        </h1>
+        <p class="text-slate-600 text-sm">
+          Desayunos, almuerzos y cenas suaves. Pides aquí, lo prepara un restaurante cercano a tu universidad o instituto y se entrega en el punto acordado.
+        </p>
+        <button onclick="scrollToMenu()" class="bg-[#0f172a] text-white px-5 py-3 rounded-lg text-sm font-medium hover:bg-slate-900">
+          Ordena aquí
+        </button>
+        <p class="text-[10px] text-slate-400">*Sin frituras, sin ají, sin salsas rojas.</p>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-100">
+        <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?q=80&w=1400&auto=format&fit=crop" alt="Estudiantes comiendo" class="w-full h-full object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- MENÚ -->
+  <section id="menu" class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <h2 class="text-2xl font-semibold">Menú Digesty</h2>
+        <p class="text-sm text-slate-500">Elige tu momento del día.</p>
+      </div>
+      <div class="flex gap-2 text-sm">
+        <button id="tabDes" onclick="showCategory('desayunos')" class="px-4 py-2 rounded-full border text-slate-700 tab-active">Desayunos</button>
+        <button id="tabAlm" onclick="showCategory('almuerzos')" class="px-4 py-2 rounded-full border text-slate-700">Almuerzos</button>
+        <button id="tabCen" onclick="showCategory('cenas')" class="px-4 py-2 rounded-full border text-slate-700">Cenas</button>
+      </div>
+    </div>
+
+    <!-- DESAYUNOS -->
+    <div id="desayunos" class="grid md:grid-cols-3 gap-5">
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1541599188778-cdc73298e8f8?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Avena cocida + manzana</h3>
+          <p class="text-xs text-slate-500">Suave, sin cítricos, ideal antes de clase.</p>
+          <p class="font-semibold text-sm">S/ 8.00</p>
+          <button onclick="addToCart('Avena cocida + manzana', 8)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Sándwich pollo plancha</h3>
+          <p class="text-xs text-slate-500">Pan blanco + pollo + hojas suaves.</p>
+          <p class="font-semibold text-sm">S/ 9.50</p>
+          <button onclick="addToCart('Sándwich pollo plancha', 9.5)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1505576399279-565b52d4ac71?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Infusión suave + tostadas</h3>
+          <p class="text-xs text-slate-500">Para días con más molestia.</p>
+          <p class="font-semibold text-sm">S/ 6.50</p>
+          <button onclick="addToCart('Infusión suave + tostadas', 6.5)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALMUERZOS -->
+    <div id="almuerzos" class="grid md:grid-cols-3 gap-5 hidden">
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Pollo plancha + quinua</h3>
+          <p class="text-xs text-slate-500">Bajo en irritantes, verduras cocidas.</p>
+          <p class="font-semibold text-sm">S/ 15.00</p>
+          <button onclick="addToCart('Pollo plancha + quinua', 15)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Menú digestivo universitario</h3>
+          <p class="text-xs text-slate-500">Sopita suave + segundo sin ají.</p>
+          <p class="font-semibold text-sm">S/ 14.00</p>
+          <button onclick="addToCart('Menú digestivo universitario', 14)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1505577058444-a3dab90d4253?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Pescado al vapor + arroz</h3>
+          <p class="text-xs text-slate-500">Proteína ligera para la tarde.</p>
+          <p class="font-semibold text-sm">S/ 16.50</p>
+          <button onclick="addToCart('Pescado al vapor + arroz', 16.5)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENAS -->
+    <div id="cenas" class="grid md:grid-cols-3 gap-5 hidden">
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Crema de verduras + pollo</h3>
+          <p class="text-xs text-slate-500">Cierra el día ligero.</p>
+          <p class="font-semibold text-sm">S/ 11.00</p>
+          <button onclick="addToCart('Crema de verduras + pollo', 11)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1671090355565-f4f4427f6b51?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Tortilla de claras</h3>
+          <p class="text-xs text-slate-500">Baja en grasa, para gastritis.</p>
+          <p class="font-semibold text-sm">S/ 10.50</p>
+          <button onclick="addToCart('Tortilla de claras', 10.5)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border hover:shadow-md transition flex flex-col">
+        <img src="https://images.unsplash.com/photo-1656029805135-1ae137f7302d?q=80&w=800&auto=format&fit=crop" class="w-full h-40 object-cover rounded-t-lg" />
+        <div class="p-4 flex flex-col gap-2">
+          <h3 class="font-semibold text-sm">Ensalada tibia digestiva</h3>
+          <p class="text-xs text-slate-500">Verduras cocidas + pechuga.</p>
+          <p class="font-semibold text-sm">S/ 10.90</p>
+          <button onclick="addToCart('Ensalada tibia digestiva', 10.9)" class="bg-[#0f172a] text-white text-xs py-2 rounded-lg mt-1 hover:bg-slate-900">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESTAURANTES -->
+  <section id="restaurantes" class="max-w-6xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-semibold mb-3">Restaurantes cercanos</h2>
+    <p class="text-sm text-slate-500 mb-4">Estos son ejemplos de puntos cerca de universidades e institutos de Arequipa.</p>
+    <div class="grid md:grid-cols-[220px_1fr] gap-6">
+      <div class="bg-white rounded-lg border p-4 space-y-3 text-sm">
+        <p class="font-semibold">Lista rápida</p>
+        <ul class="space-y-2">
+          <li>• Natural UCSP (cerca San Lázaro)</li>
+          <li>• Café Salud UTP (Parque Industrial)</li>
+          <li>• Almuerzos Light UCSM (Umacollo)</li>
+          <li>• Punto Digestivo Yanahuara</li>
+        </ul>
+        <p class="text-[10px] text-slate-400">*Reemplaza por tus locales reales.</p>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-200">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3900.790838501661!2d-71.53745182413604!3d-16.38487953745917!2m3!1f0!2f0!3f0!3m2!1ses-419!2spe!4v1730616090000!5m2!1ses-419!2spe"
+          width="100%" height="350" style="border:0;" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="bg-white py-10">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-2xl font-semibold mb-4">Preguntas frecuentes</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        <details class="bg-slate-50 rounded-lg p-4 border" open>
+          <summary class="font-semibold text-sm cursor-pointer">¿La comida es para gastritis?</summary>
+          <p class="text-sm text-slate-600 mt-2">Sí, el menú evita ají, frituras y salsas rojas. Si tienes otra restricción, escribe al hacer el pedido.</p>
+        </details>
+        <details class="bg-slate-50 rounded-lg p-4 border">
+          <summary class="font-semibold text-sm cursor-pointer">¿A qué universidades llegan?</summary>
+          <p class="text-sm text-slate-600 mt-2">UCSP – San Lázaro, UTP – La Salle, UCSM – Umacollo y Centro AQP. Otras zonas según horario.</p>
+        </details>
+        <details class="bg-slate-50 rounded-lg p-4 border">
+          <summary class="font-semibold text-sm cursor-pointer">¿Cómo pago?</summary>
+          <p class="text-sm text-slate-600 mt-2">Haces el pedido aquí y se completa por WhatsApp (tú pondrás tu número).</p>
+        </details>
+        <details class="bg-slate-50 rounded-lg p-4 border">
+          <summary class="font-semibold text-sm cursor-pointer">¿Puedo pedir más de un plato?</summary>
+          <p class="text-sm text-slate-600 mt-2">Sí, el carrito suma todo y te muestra el total con delivery.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-6 text-center text-xs text-slate-400">
+    DIGESTY © 2025 – Comida suave para estudiantes de Arequipa.
+  </footer>
+
+  <!-- JS -->
+  <script>
+    function showCategory(cat) {
+      const sections = ['desayunos','almuerzos','cenas'];
+      sections.forEach(s => document.getElementById(s).classList.add('hidden'));
+      document.getElementById(cat).classList.remove('hidden');
+      document.getElementById('tabDes').classList.remove('tab-active');
+      document.getElementById('tabAlm').classList.remove('tab-active');
+      document.getElementById('tabCen').classList.remove('tab-active');
+      if (cat === 'desayunos') document.getElementById('tabDes').classList.add('tab-active');
+      if (cat === 'almuerzos') document.getElementById('tabAlm').classList.add('tab-active');
+      if (cat === 'cenas') document.getElementById('tabCen').classList.add('tab-active');
+    }
+    function scrollToMenu() {
+      document.getElementById('menu').scrollIntoView({behavior: 'smooth'});
+    }
+
+    let cart = [];
+    function toggleCart() {
+      document.getElementById('cartPanel').classList.toggle('translate-x-full');
+    }
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      renderCart();
+      toggleCart();
+    }
+    function renderCart() {
+      const itemsDiv = document.getElementById('cartItems');
+      const emptyText = document.getElementById('emptyCartText');
+      const badge = document.getElementById('cartBadge');
+      itemsDiv.innerHTML = '';
+      if (cart.length === 0) {
+        emptyText.style.display = 'block';
+        badge.classList.add('hidden');
+      } else {
+        emptyText.style.display = 'none';
+        badge.classList.remove('hidden');
+        badge.textContent = cart.length;
+        cart.forEach((item, i) => {
+          const row = document.createElement('div');
+          row.className = "flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2";
+          row.innerHTML = `
+            <div>
+              <p class="text-sm font-medium">${item.name}</p>
+              <p class="text-xs text-slate-400">S/ ${item.price.toFixed(2)}</p>
+            </div>
+            <button onclick="removeFromCart(${i})" class="text-xs text-red-500">Quitar</button>
+          `;
+          itemsDiv.appendChild(row);
+        });
+      }
+      updateTotal();
+    }
+    function removeFromCart(i) {
+      cart.splice(i,1);
+      renderCart();
+    }
+    function updateTotal() {
+      const subtotal = cart.reduce((s, itm) => s + itm.price, 0);
+      const delivery = Number(document.getElementById('deliverySelect').value);
+      document.getElementById('cartSubtotal').textContent = "S/ " + subtotal.toFixed(2);
+      document.getElementById('cartTotal').textContent = "S/ " + (subtotal + delivery).toFixed(2);
+    }
+    function sendWhatsapp() {
+      const delivery = Number(document.getElementById('deliverySelect').value);
+      const subtotal = cart.reduce((s, itm) => s + itm.price, 0);
+      const total = subtotal + delivery;
+      const detalle = cart.map(c => `• ${c.name} (S/ ${c.price})`).join('%0A');
+      const msg = `Hola DIGESTY 👋, quiero pedir:%0A${detalle}%0ADelivery: S/ ${delivery}%0ATotal: S/ ${total.toFixed(2)}%0AEntrega en: [pon tu universidad/instituto]`;
+      // AQUÍ pones tu número real, por ejemplo:
+      // window.open(`https://wa.me/51TU_NUMERO?text=${msg}`, '_blank');
+      alert("Aquí se abriría el WhatsApp con tu número. Agrega tu número en el código donde dice 'TU_NUMERO'.\n\nMensaje que se enviaría:\n" + decodeURIComponent(msg));
+    }
+  </script>
+
+</body>
+</html>
